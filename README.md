@@ -75,6 +75,10 @@ projeto/
 ├── animals.sql / tables.sql  (script de criação da tabela + dados iniciais)
 ├── animais.txt           (arquivo de backup/restauração)
 ├── README.md
+├── docs/
+│   ├── dashboard.png
+│   ├── lista-animais.png
+│   └── consulta-especie.png
 └── app/
     ├── app.py            (rotas Flask)
     ├── core/
@@ -237,6 +241,25 @@ Complementa o Tailwind com:
 3. Flask lê o arquivo, converte cada linha em dicionário (`codigo` e `idade` como `int`)
 4. `operacoes.restaurar_banco` faz `TRUNCATE` e reinsere os registros
 5. Frontend mostra toast com a quantidade importada e recarrega Dashboard e Lista
+
+---
+
+## 8.1 Capturas de tela do sistema
+
+### Dashboard
+Visão geral com contadores, gráfico donut de distribuição por espécie e tabela paginada.
+
+![Dashboard](docs/dashboard.png)
+
+### Lista de animais
+Tabela completa com busca, ordenação, paginação e botões de editar/excluir.
+
+![Lista de animais](docs/lista-animais.png)
+
+### Consulta por espécie
+Consulta específica do Tema 4: exibe apenas os animais da espécie informada.
+
+![Consulta por espécie](docs/consulta-especie.png)
 
 ---
 
