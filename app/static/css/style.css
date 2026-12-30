@@ -1,0 +1,148 @@
+.nav-item.active {
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.2), rgba(6, 182, 212, 0.1));
+    color: #ffffff;
+    border-left: 3px solid #3b82f6;
+    padding-left: calc(1rem - 3px);
+}
+
+.view {
+    display: none;
+    animation: fadeIn 0.35s ease;
+}
+.view.active {
+    display: block;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Gráfico Donut SVG */
+.donut-hole {
+    fill: transparent;
+    stroke: rgba(59, 130, 246, 0.1);
+    stroke-width: 30;
+}
+.donut-segment {
+    fill: transparent;
+    stroke-width: 30;
+    transition: stroke-width 0.3s ease, opacity 0.3s ease;
+    cursor: pointer;
+    stroke-linecap: butt;
+}
+.donut-segment:hover {
+    stroke-width: 36;
+    filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.5));
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    color: #f1f5f9;
+    background: rgba(15, 23, 42, 0.6);
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid rgba(59, 130, 246, 0.15);
+    transition: all 0.25s ease;
+    cursor: default;
+}
+.legend-item:hover {
+    border-color: rgba(59, 130, 246, 0.5);
+    transform: translateY(-1px);
+}
+.legend-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.legend-count {
+    color: #94a3b8;
+    font-size: 0.7rem;
+}
+
+#chart-tooltip.visible {
+    opacity: 1;
+}
+
+#modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+#modal-overlay.active .modal-box {
+    transform: scale(1);
+}
+
+.toast {
+    background: rgba(30, 41, 59, 0.95);
+    border-left: 4px solid #3b82f6;
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+    color: #ffffff;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+    animation: slideIn 0.3s ease;
+    min-width: 240px;
+    font-size: 0.875rem;
+}
+.toast.success { border-left-color: #10b981; }
+.toast.error   { border-left-color: #ef4444; }
+.toast.warning { border-left-color: #f59e0b; }
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: rgba(59, 130, 246, 0.2);
+    color: #93c5fd;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: #64748b;
+    font-size: 0.875rem;
+}
+
+.btn-edit {
+    background: rgba(59, 130, 246, 0.15);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    padding: 0.35rem 0.7rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    margin-right: 0.25rem;
+}
+.btn-edit:hover {
+    background: rgba(59, 130, 246, 0.3);
+    color: #ffffff;
+}
+.btn-danger {
+    background: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    padding: 0.35rem 0.7rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+.btn-danger:hover {
+    background: rgba(239, 68, 68, 0.3);
+    color: #ffffff;
+}
+
+.table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.08);
+}

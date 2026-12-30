@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetControl</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            950: '#0b1120',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-gradient-to-br from-navy-950 via-navy-900 to-[#111c33] text-white min-h-screen flex flex-col md:flex-row overflow-x-hidden font-sans">
+
+    <button id="menu-toggle" class="md:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-navy-800/90 border border-blue-500/30 text-blue-300 backdrop-blur-md shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+    </button>
+
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden md:hidden"></div>
+
+    <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-64 bg-navy-900/95 backdrop-blur-xl border-r border-blue-500/20 flex flex-col p-4 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
+        <div class="flex items-center gap-3 px-2 pb-5 mb-5 border-b border-blue-500/20">
+            <span class="text-3xl">🐾</span>
+            <h2 class="text-xl font-bold bg-gradient-to-r from-blue-400 to-cyan-500 bg-clip-text text-transparent">PetControl</h2>
+        </div>
+
+        <nav class="flex flex-col gap-2 flex-1">
+            <a href="#" class="nav-item active flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 font-medium transition-all hover:bg-blue-500/10 hover:text-blue-300 hover:translate-x-1" data-view="dashboard">
+                <span>📊</span> Dashboard
+            </a>
+            <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 font-medium transition-all hover:bg-blue-500/10 hover:text-blue-300 hover:translate-x-1" data-view="lista">
+                <span>🐶</span> Animais
+            </a>
+            <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 font-medium transition-all hover:bg-blue-500/10 hover:text-blue-300 hover:translate-x-1" data-view="consulta">
+                <span>🔍</span> Consulta por Espécie
+            </a>
+        </nav>
+
+        <div class="border-t border-blue-500/20 pt-4 text-xs text-slate-500">
+            <p class="font-semibold text-slate-400">UFRA • TEC II</p>
+            <small class="opacity-70">NAP2 - Tema 4</small>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-4 md:p-8 pt-16 md:pt-8 w-full">
+        <header class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8 pb-6 border-b border-blue-500/15">
+            <div>
+                <h1 id="page-title" class="text-2xl md:text-3xl font-bold text-white">Dashboard</h1>
+                <p id="page-subtitle" class="text-sm text-slate-400 mt-1">Visão geral do cadastro de animais</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button id="btn-exportar" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-semibold text-sm bg-navy-800/80 border border-blue-500/40 text-blue-300 hover:bg-blue-500/10 hover:text-white transition-all">
+                    ⬇ Exportar
+                </button>
+                <label class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-semibold text-sm bg-navy-800/80 border border-blue-500/40 text-blue-300 hover:bg-blue-500/10 hover:text-white transition-all cursor-pointer">
+                    ⬆ Importar
+                    <input id="input-importar" type="file" accept=".txt" class="hidden">
+                </label>
+                <button id="btn-novo" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-600/30 hover:-translate-y-0.5 hover:shadow-blue-600/50 transition-all">
+                    <span>+</span> Novo Animal
+                </button>
+            </div>
+        </header>
+
+        <section class="view active" id="view-dashboard">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
+                <div class="bg-gradient-to-br from-navy-800/90 to-navy-900/90 border border-blue-500/15 rounded-xl p-5 flex items-center gap-4 transition-all hover:border-blue-500/50 hover:-translate-y-1 hover:shadow-xl">
+                    <div class="w-14 h-14 rounded-lg bg-blue-600/20 flex items-center justify-center text-2xl">🐾</div>
+                    <div>
+                        <h3 id="stat-total" class="text-2xl md:text-3xl font-bold text-white">0</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Total de Animais</p>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-br from-navy-800/90 to-navy-900/90 border border-blue-500/15 rounded-xl p-5 flex items-center gap-4 transition-all hover:border-blue-500/50 hover:-translate-y-1 hover:shadow-xl">
+                    <div class="w-14 h-14 rounded-lg bg-cyan-500/20 flex items-center justify-center text-2xl">🐶</div>
+                    <div>
+                        <h3 id="stat-caes" class="text-2xl md:text-3xl font-bold text-white">0</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Cachorros</p>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-br from-navy-800/90 to-navy-900/90 border border-blue-500/15 rounded-xl p-5 flex items-center gap-4 transition-all hover:border-blue-500/50 hover:-translate-y-1 hover:shadow-xl">
+                    <div class="w-14 h-14 rounded-lg bg-indigo-500/20 flex items-center justify-center text-2xl">🐱</div>
+                    <div>
+                        <h3 id="stat-gatos" class="text-2xl md:text-3xl font-bold text-white">0</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Gatos</p>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-br from-navy-800/90 to-navy-900/90 border border-blue-500/15 rounded-xl p-5 flex items-center gap-4 transition-all hover:border-blue-500/50 hover:-translate-y-1 hover:shadow-xl">
+                    <div class="w-14 h-14 rounded-lg bg-sky-400/20 flex items-center justify-center text-2xl">🐦</div>
+                    <div>
+                        <h3 id="stat-outros" class="text-2xl md:text-3xl font-bold text-white">0</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Outras Espécies</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-5 bg-navy-800/60 border border-blue-500/15 rounded-xl p-5 backdrop-blur-md">
+                    <div class="mb-4">
+                        <h2 class="text-lg font-semibold text-white">Distribuição por Espécie</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Passe o mouse sobre as fatias para detalhes</p>
+                    </div>
+                    <div class="flex flex-col items-center gap-6">
+                        <div class="relative w-48 h-48">
+                            <svg id="species-chart" viewBox="0 0 200 200" class="w-full h-full -rotate-90 overflow-visible">
+                                <circle cx="100" cy="100" r="75" class="donut-hole"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                <span id="chart-total" class="text-3xl font-bold text-white leading-none">0</span>
+                                <small class="text-[10px] text-slate-400 uppercase tracking-widest mt-1">Total</small>
+                            </div>
+                        </div>
+                        <div id="chart-legend" class="flex flex-wrap justify-center gap-2 w-full"></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-navy-800/60 border border-blue-500/15 rounded-xl p-5 backdrop-blur-md">
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
+                        <h2 class="text-lg font-semibold text-white">Últimos Animais Cadastrados</h2>
+                        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                            <div class="flex items-center gap-2">
+                                <span>Registros por página</span>
+                                <select id="dash-por-pagina" class="bg-navy-900/80 border border-blue-500/25 rounded-md px-2 py-1 text-slate-100 text-xs focus:outline-none focus:border-blue-500">
+                                    <option value="5" selected>5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span id="dash-info-paginacao" class="text-slate-400">0-0 de 0</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button id="dash-pag-primeira" class="px-2 py-1 rounded-md border border-blue-500/25 text-blue-300 hover:bg-blue-500/10 disabled:opacity-30 disabled:cursor-not-allowed transition">«</button>
+                                <button id="dash-pag-anterior" class="px-2 py-1 rounded-md border border-blue-500/25 text-blue-300 hover:bg-blue-500/10 disabled:opacity-30 disabled:cursor-not-allowed transition">‹</button>
+                                <span id="dash-pagina-atual" class="px-2 py-0.5 text-slate-100 font-semibold">1</span>
+                                <button id="dash-pag-proxima" class="px-2 py-1 rounded-md border border-blue-500/25 text-blue-300 hover:bg-blue-500/10 disabled:opacity-30 disabled:cursor-not-allowed transition">›</button>
+                                <button id="dash-pag-ultima" class="px-2 py-1 rounded-md border border-blue-500/25 text-blue-300 hover:bg-blue-500/10 disabled:opacity-30 disabled:cursor-not-allowed transition">»</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto rounded-lg">
+                        <table class="w-full border-collapse">
+                            <thead class="bg-navy-900/80">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold text-blue-300 uppercase tracking-wider border-b border-blue-500/20">Cod.</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold text-blue-300 uppercase tracking-wider border-b border-blue-500/20">Nome</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold text-blue-300 uppercase tracking-wider border-b border-blue-500/20">Espécie</th>
+                                    <th class="px-4 py-3 text-left text-xs font-semibold text-blue-300 uppercase tracking-wider border-b border-blue-500/20">Idade</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-table-body" class="divide-y divide-blue-500/10 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="view" id="view-lista">
+            <div class="bg-navy-800/60 border border-blue-500/15 rounded-xl p-5 backdrop-blur-md">
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-5">
+                    <h2 class="text-lg font-semibold text-white">Lista de Animais</h2>
+                    <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                        <input type="text" id="search-input" class="bg-navy-900/80 border border-blue-500/25 rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-full sm:w-64" placeholder="Buscar por código ou nome...">
+                        <button id="btn-ordenar" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-blue-500/40 text-blue-300 text-sm font-semibold hover:bg-blue-500/10 hover:border-blue-400 hover:text-white transition-all">
+                            ⇅ Ordenar
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto rounded-lg">
+                    <table class="w-full border-collapse">
+                        <thead class="bg-navy-900/80">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-blue-300 uppercase tracking-wider border-b border-blue-500/20">Código</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-blue-300 uppercase tracking-wider border-b border-blue-500/20">Nome</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-blue-300 uppercase tracking-wider border-b border-blue-500/20">Espécie</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-blue-300 uppercase tracking-wider border-b border-blue-500/20">Idade</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-blue-300 uppercase tracking-wider border-b border-blue-500/20">Tutor</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-blue-300 uppercase tracking-wider border-b border-blue-500/20">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-table-body" class="divide-y divide-blue-500/10 text-sm"></tbody>
+                    </table>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mt-4 pt-4 border-t border-blue-500/15 text-xs text-slate-400">
+                    <div class="flex items-center gap-2">
+                        <span>Registros por página</span>
+                        <select id="por-pagina" class="bg-navy-900/80 border border-blue-500/25 rounded-md px-2 py-1 text-slate-100 text-xs focus:outline-none focus:border-blue-500">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="15">15</option>
+                            <option value="25">25</option>
+                        </select>
+                        <span id="info-paginacao" class="text-slate-400">0-0 de 0</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button id="pag-primeira" class="px-2 py-1 rounded-md border border-blue-500/25 text-blue-300 hover:bg-blue-500/10 disabled:opacity-30 disabled:cursor-not-allowed transition">«</button>
+                        <button id="pag-anterior" class="px-2 py-1 rounded-md border border-blue-500/25 text-blue-300 hover:bg-blue-500/10 disabled:opacity-30 disabled:cursor-not-allowed transition">‹</button>
+                        <span id="pagina-atual" class="px-3 py-1 text-slate-100 font-semibold">1</span>
+                        <button id="pag-proxima" class="px-2 py-1 rounded-md border border-blue-500/25 text-blue-300 hover:bg-blue-500/10 disabled:opacity-30 disabled:cursor-not-allowed transition">›</button>
+                        <button id="pag-ultima" class="px-2 py-1 rounded-md border border-blue-500/25 text-blue-300 hover:bg-blue-500/10 disabled:opacity-30 disabled:cursor-not-allowed transition">»</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="view" id="view-consulta">
+            <div class="bg-navy-800/60 border border-blue-500/15 rounded-xl p-5 backdrop-blur-md">
+                <div class="mb-4">
+                    <h2 class="text-lg font-semibold text-white">Consulta Específica: Animais por Espécie</h2>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 mb-6">
+                    <input type="text" id="especie-input" class="flex-1 bg-navy-900/80 border border-blue-500/25 rounded-lg px-4 py-3 text-base text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" placeholder="Digite a espécie (ex: Cachorro, Gato...)">
+                    <button id="btn-consultar-especie" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg font-semibold text-sm bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-blue-600/30 hover:-translate-y-0.5 transition-all">
+                        🔍 Consultar
+                    </button>
+                </div>
+                <div class="overflow-x-auto rounded-lg">
+                    <table class="w-full border-collapse">
+                        <thead class="bg-navy-900/80">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-blue-300 uppercase tracking-wider border-b border-blue-500/20">Código</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-blue-300 uppercase tracking-wider border-b border-blue-500/20">Nome</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-blue-300 uppercase tracking-wider border-b border-blue-500/20">Espécie</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-blue-300 uppercase tracking-wider border-b border-blue-500/20">Idade</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold text-blue-300 uppercase tracking-wider border-b border-blue-500/20">Tutor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="consulta-table-body" class="divide-y divide-blue-500/10 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="modal-overlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="bg-gradient-to-br from-navy-800 to-navy-900 border border-blue-500/30 rounded-xl w-[90%] max-w-md shadow-2xl transform scale-95 transition-transform duration-300 modal-box">
+            <div class="flex justify-between items-center px-6 py-4 border-b border-blue-500/20">
+                <h2 id="modal-title" class="text-lg font-bold text-white">Novo Animal</h2>
+                <button id="modal-close" class="text-slate-400 hover:text-red-400 text-xl transition-transform hover:rotate-90">✕</button>
+            </div>
+            <form id="form-animal" class="p-6">
+                <input type="hidden" id="form-mode" value="create">
+                <div class="mb-4">
+                    <label for="codigo" class="block text-xs font-medium text-blue-300 mb-1.5">Código</label>
+                    <input type="number" id="codigo" name="codigo" class="w-full bg-navy-950/80 border border-blue-500/25 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" required>
+                </div>
+                <div class="mb-4">
+                    <label for="nome" class="block text-xs font-medium text-blue-300 mb-1.5">Nome do Animal</label>
+                    <input type="text" id="nome" name="nome" class="w-full bg-navy-950/80 border border-blue-500/25 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" required>
+                </div>
+                <div class="mb-4">
+                    <label for="especie" class="block text-xs font-medium text-blue-300 mb-1.5">Espécie</label>
+                    <input type="text" id="especie" name="especie" class="w-full bg-navy-950/80 border border-blue-500/25 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" required>
+                </div>
+                <div class="mb-4">
+                    <label for="idade" class="block text-xs font-medium text-blue-300 mb-1.5">Idade (anos)</label>
+                    <input type="number" id="idade" name="idade" min="0" class="w-full bg-navy-950/80 border border-blue-500/25 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" required>
+                </div>
+                <div class="mb-4">
+                    <label for="tutor" class="block text-xs font-medium text-blue-300 mb-1.5">Nome do Tutor</label>
+                    <input type="text" id="tutor" name="tutor" class="w-full bg-navy-950/80 border border-blue-500/25 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20" required>
+                </div>
+                <div class="flex justify-end gap-3 mt-6">
+                    <button type="button" id="btn-cancelar" class="px-4 py-2 rounded-lg border border-blue-500/40 text-blue-300 text-sm font-semibold hover:bg-blue-500/10 transition-all">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/30 hover:-translate-y-0.5 transition-all">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="chart-tooltip" class="fixed bg-navy-900/98 border border-blue-500/50 rounded-lg px-3 py-2 text-xs text-white pointer-events-none opacity-0 transition-opacity duration-150 z-50 shadow-2xl whitespace-nowrap"></div>
+    <div id="toast-container" class="fixed bottom-6 right-6 flex flex-col gap-3 z-50"></div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

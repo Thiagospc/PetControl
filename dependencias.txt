@@ -1,0 +1,9 @@
+Flask
+Flask-SQLAlchemy
+Flask-Migrate
+SQLAlchemy>=2.0,<3
+psycopg2-binary
+python-dotenv
+Flask-WTF
+WTForms
+psycopg2
